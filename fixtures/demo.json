@@ -1,0 +1,244 @@
+[
+  {
+    "action": "stage-edition-tracks",
+    "data": {
+      "revision": "feed-a",
+      "records": [
+        {
+          "id": "fr-direct",
+          "fingerprints": [
+            "aabbccddaabbccdd"
+          ],
+          "title_key": "river-asphalt",
+          "seconds": 5220,
+          "language": "fr",
+          "territories": [
+            "CA"
+          ],
+          "license_from": 1796596400,
+          "license_to": 1796686400,
+          "sync_certified": true,
+          "quality": 87
+        },
+        {
+          "id": "en-us",
+          "fingerprints": [
+            "aabbccddaabbccdd"
+          ],
+          "title_key": "river-asphalt",
+          "seconds": 5220,
+          "language": "en",
+          "territories": [
+            "US"
+          ],
+          "license_from": 1796596400,
+          "license_to": 1796686400,
+          "sync_certified": true,
+          "quality": 87
+        },
+        {
+          "id": "fr-alternate",
+          "fingerprints": [
+            "babbccddaabbccdd"
+          ],
+          "title_key": "river-asphalt",
+          "seconds": 5221,
+          "language": "fr",
+          "territories": [
+            "CA"
+          ],
+          "license_from": 1796596400,
+          "license_to": 1796686400,
+          "sync_certified": true,
+          "quality": 87
+        },
+        {
+          "id": "no-license",
+          "fingerprints": [
+            "broken"
+          ],
+          "title_key": "river-asphalt",
+          "seconds": 5220,
+          "language": "fr",
+          "territories": [
+            "CA"
+          ],
+          "license_from": 1796596400,
+          "license_to": 1796686400,
+          "sync_certified": true,
+          "quality": 87
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 3,
+      "quarantined": 1
+    }
+  },
+  {
+    "action": "publish-edition-tracks",
+    "data": {
+      "revision": "feed-a",
+      "expected_epoch": 0
+    },
+    "expect": {
+      "epoch": 1,
+      "revision": "feed-a"
+    }
+  },
+  {
+    "action": "reconcile-edition-fingerprint",
+    "data": {
+      "fingerprint": "aabbccddaabbccdd",
+      "seconds": 5220
+    },
+    "expect": {
+      "epoch": 1
+    }
+  },
+  {
+    "action": "recall-edition-tracks",
+    "data": {
+      "offer_id": "offerA",
+      "as_of": 1796600000,
+      "start_at": 1796600600,
+      "end_at": 1796610800,
+      "fingerprint": "AABBCCDDAABBCCDD",
+      "title_key": "river-asphalt",
+      "seconds": 5220,
+      "territory": "CA",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "allow_timing_fallback": false
+    },
+    "expect": {
+      "status": "offered",
+      "epoch": 1,
+      "watermark": 0
+    }
+  },
+  {
+    "action": "issue-playout-clearance",
+    "data": {
+      "commitment_id": "decisionA",
+      "offer_id": "offerA",
+      "option_id": "fr-direct",
+      "as_of": 1796600010
+    },
+    "expect": {
+      "active": true,
+      "commitment_id": "decisionA",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "post-track-takedown",
+    "data": {
+      "target": "fr-direct",
+      "sequence": 1,
+      "disposition": "blocked",
+      "reason": "发行方撤回法语口述影像在加拿大发行的审批",
+      "noticed_at": 1796600015,
+      "start_at": 1796600600,
+      "end_at": 1796610800
+    },
+    "expect": {
+      "watermark": 1
+    }
+  },
+  {
+    "action": "inspect-playout-clearance",
+    "data": {
+      "commitment_id": "decisionA",
+      "as_of": 1796600020
+    },
+    "expect": {
+      "review_required": true,
+      "impediments": [
+        "fr-direct"
+      ]
+    }
+  },
+  {
+    "action": "issue-playout-clearance",
+    "data": {
+      "commitment_id": "late-issue",
+      "offer_id": "offerA",
+      "option_id": "fr-direct",
+      "as_of": 1796600021
+    },
+    "error": 409
+  },
+  {
+    "action": "recall-edition-tracks",
+    "data": {
+      "offer_id": "no-match",
+      "as_of": 1796600022,
+      "start_at": 1796600600,
+      "end_at": 1796610800,
+      "fingerprint": "AABBCCDDAABBCCDD",
+      "title_key": "river-asphalt",
+      "seconds": 5220,
+      "territory": "CA",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "allow_timing_fallback": false
+    },
+    "expect": {
+      "status": "no_match",
+      "watermark": 1
+    }
+  },
+  {
+    "action": "withdraw-playout-clearance",
+    "data": {
+      "commitment_id": "decisionA",
+      "as_of": 1796600023,
+      "reason": "改走人工核实流程"
+    },
+    "expect": {
+      "active": false
+    }
+  },
+  {
+    "action": "post-track-takedown",
+    "data": {
+      "target": "fr-direct",
+      "sequence": 2,
+      "disposition": "clear",
+      "reason": "发行方补发该版音轨的授权",
+      "noticed_at": 1796600024,
+      "start_at": 1796600600,
+      "end_at": 1796610800
+    },
+    "expect": {
+      "watermark": 2
+    }
+  },
+  {
+    "action": "recall-edition-tracks",
+    "data": {
+      "offer_id": "offerB",
+      "as_of": 1796600025,
+      "start_at": 1796600600,
+      "end_at": 1796610800,
+      "fingerprint": "AABBCCDDAABBCCDD",
+      "title_key": "river-asphalt",
+      "seconds": 5220,
+      "territory": "CA",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "allow_timing_fallback": false
+    },
+    "expect": {
+      "status": "offered",
+      "watermark": 2
+    }
+  }
+]

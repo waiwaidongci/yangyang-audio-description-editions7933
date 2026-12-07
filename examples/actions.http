@@ -1,0 +1,127 @@
+@base = http://127.0.0.1:19707
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-edition-tracks
+Content-Type: application/json
+
+{
+  "revision": "feed-a",
+  "records": [
+    {
+      "id": "fr-direct",
+      "fingerprints": [
+        "aabbccddaabbccdd"
+      ],
+      "title_key": "river-asphalt",
+      "seconds": 5220,
+      "language": "fr",
+      "territories": [
+        "CA"
+      ],
+      "license_from": 1796596400,
+      "license_to": 1796686400,
+      "sync_certified": true,
+      "quality": 87
+    },
+    {
+      "id": "en-us",
+      "fingerprints": [
+        "aabbccddaabbccdd"
+      ],
+      "title_key": "river-asphalt",
+      "seconds": 5220,
+      "language": "en",
+      "territories": [
+        "US"
+      ],
+      "license_from": 1796596400,
+      "license_to": 1796686400,
+      "sync_certified": true,
+      "quality": 87
+    },
+    {
+      "id": "fr-alternate",
+      "fingerprints": [
+        "babbccddaabbccdd"
+      ],
+      "title_key": "river-asphalt",
+      "seconds": 5221,
+      "language": "fr",
+      "territories": [
+        "CA"
+      ],
+      "license_from": 1796596400,
+      "license_to": 1796686400,
+      "sync_certified": true,
+      "quality": 87
+    },
+    {
+      "id": "no-license",
+      "fingerprints": [
+        "broken"
+      ],
+      "title_key": "river-asphalt",
+      "seconds": 5220,
+      "language": "fr",
+      "territories": [
+        "CA"
+      ],
+      "license_from": 1796596400,
+      "license_to": 1796686400,
+      "sync_certified": true,
+      "quality": 87
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-edition-tracks
+Content-Type: application/json
+
+{
+  "revision": "feed-a",
+  "expected_epoch": 0
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/reconcile-edition-fingerprint
+Content-Type: application/json
+
+{
+  "fingerprint": "aabbccddaabbccdd",
+  "seconds": 5220
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/recall-edition-tracks
+Content-Type: application/json
+
+{
+  "offer_id": "offerA",
+  "as_of": 1796600000,
+  "start_at": 1796600600,
+  "end_at": 1796610800,
+  "fingerprint": "AABBCCDDAABBCCDD",
+  "title_key": "river-asphalt",
+  "seconds": 5220,
+  "territory": "CA",
+  "languages": [
+    "fr",
+    "en"
+  ],
+  "allow_timing_fallback": false
+}
