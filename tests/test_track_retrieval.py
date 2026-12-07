@@ -42,12 +42,25 @@ class TrackTests(Workbench):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             track_retrieval.normalize(raw | {"fingerprints": [code, code.upper()]})
 
+    def test_preferred_language_outranks_exact_fingerprint_of_other_language(self):
+        # The screening's first-choice language governs when both editions cover the same territory,
+        # languages and window: a same-region English exact copy must not displace the French cut.
+        english = self.tracks[0] | {"id": "en-exact", "language": "en", "seconds": self.query["seconds"]}
+        french = self.tracks[2] | {"id": "fr-onesec", "seconds": self.query["seconds"] + 1}
+        choices = track_retrieval.rank([english, french],
+                                       self.query | {"languages": ["fr", "en"], "allow_timing_fallback": True},
+                                       self.span, self.at)
+        self.assertEqual([item["id"] for item in choices], ["fr-onesec", "en-exact"])
+        self.assertEqual(choices[0]["evidence"]["route"], "timing_review")
+        self.assertTrue(choices[0]["evidence"]["manual_sync_check"])
+
     def test_fallback_clearance_needs_target_specific_attestation(self):
         self.live()
         self.call(3, allow_timing_fallback=True)
         with self.assertRaises(ServiceError) as failure:
             self.call(4, option_id="fr-alternate")
         self.assertEqual(failure.exception.status, 422)
+        self.assertIn("sync attestation", str(failure.exception))
         with self.assertRaises(ServiceError):
             self.call(4, option_id="fr-alternate", attestation={"reviewer": "auditor1", "fingerprint":
                       "babbccddaabbccdd", "aligned": True})

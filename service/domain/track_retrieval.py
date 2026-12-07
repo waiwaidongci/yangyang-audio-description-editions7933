@@ -97,6 +97,9 @@ def recall(rows, request):
     return direct, compatible_cut
 
 
+LANGUAGE_TIER = 1000  # One step of requested-language preference outweighs route and quality below.
+
+
 def rank(rows, request, span, as_of):
     direct, alternative = recall(rows, request)
     options = []
@@ -107,7 +110,10 @@ def rank(rows, request, span, as_of):
             if route == "fingerprint" and delta > 2:
                 continue  # An exact hash with suspect duration may come from an incorrectly labeled edition.
             signal = (row["quality"] + 1) * (2 if route == "fingerprint" else 1)
-            score = (500 if route == "fingerprint" else 0) + signal - preferred[row["language"]] * 15 - delta * 5
+            # The request lists languages in the screening's preference order, so a more preferred language
+            # outranks identity route; within one language a verified cut fingerprint still outranks timing review.
+            tier = len(request["languages"]) - preferred[row["language"]]
+            score = tier * LANGUAGE_TIER + (500 if route == "fingerprint" else 0) + signal - delta * 5
             evidence = {"route": route, "language": row["language"], "territory": request["territory"],
                         "duration_delta_seconds": delta, "license_end": row["license_to"],
                         "manual_sync_check": route != "fingerprint", "requested_fingerprint": request["fingerprint"]}
@@ -160,6 +166,8 @@ def attest(option, data):
     if not option["evidence"]["manual_sync_check"]:
         return {}
     details = data.get("attestation")
+    if details is None:
+        raise ValueError("A timing fallback requires a manual sync attestation for the target edition")
     catalog.exact(details, ("reviewer", "fingerprint", "aligned"))
     reviewer = catalog.identifier(details["reviewer"], "reviewer")
     if not boolean(details["aligned"], "aligned"):
